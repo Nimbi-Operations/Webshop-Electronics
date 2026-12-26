@@ -368,7 +368,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-cmptable [data-self]{background:color-mix(in srgb,var(--shop-accent) 5%,var(--shop-bg))}`,
     `${s} .shop-elek-buybar{display:none}`,
     `@media (max-width:1100px) and (min-width:901px){${s} .shop-elek-pdp{grid-template-columns:minmax(0,1fr) 320px;gap:0 28px}${s} .shop-elek-pdp-top{grid-template-columns:1fr}}`,
-    `@media (max-width:900px){${s} .shop-elek-pdp{grid-template-columns:1fr;grid-template-areas:"top" "buy" "rest";gap:20px}${s} .shop-elek-pdp-top{grid-template-columns:1fr;gap:18px}`
+    `@media (max-width:900px){${s} .shop-elek-pdp{display:flex;flex-direction:column;align-items:stretch;gap:20px}${s} .shop-elek-pdp-top{display:contents}${s} .shop-elek-keys{order:2}${s} .shop-elek-pdp-rest{order:3}${s} .shop-elek-buy{order:1}`
       + `${s} .shop-elek-gallery{max-width:520px;width:100%;margin:0 auto}${s} .shop-elek-buy{position:static;padding:0;border:0;border-radius:0}${s} .shop-elek-bigprice{font-size:30px}`
       + `${s} .shop-elek-overview[data-box]{grid-template-columns:1fr}${s} .shop-elek-section{padding-top:28px}`
       + `${s} .shop-elek-pdp-wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom))}`

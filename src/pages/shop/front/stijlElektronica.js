@@ -5,3 +5,4 @@ export { ElektronicaProductView } from './ElektronicaProduct';
 export { renderElektronicaSection } from './ElektronicaSections';
 export { elekFilters } from './elektronicaKit';
 export { elektronicaCss as css } from './elektronicaCss';
+export { variantKind as keuzeNaam } from './elektronicaKit';

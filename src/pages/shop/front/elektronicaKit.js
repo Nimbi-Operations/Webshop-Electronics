@@ -1,5 +1,5 @@
 // Stijl Elektronica (preset elektronica): pure hulpjes voor de productkaart, de productpagina en de specificatietabel.
-// Geen API-verzoeken en geen DOM, los te testen (ElektronicaSections.test.jsx). Specificaties komen uit de kenmerken
+// Geen API-verzoeken en geen DOM, los te testen. Specificaties komen uit de kenmerken
 // van het product (feed of handmatig): een sleutel met een punt ("scherm.diagonaal") hoort bij de groep vóór de punt,
 // een bekende platte sleutel ("schermdiagonaal") bij de groep uit SPEC_GROUPS, de rest bij Overige kenmerken.
 

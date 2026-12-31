@@ -5,12 +5,14 @@
 // Specificaties en levertijd komen uit elektronicaData.js (één verzoek voor de hele lijst). Opmaak: elektronicaCss.js.
 
 import React, { useContext, useState } from 'react';
+import { fotoSoort } from './fotoSoort';
 import { tNL, tNLt } from '../../../i18n/tNL';
 import { ShopLook, cardBadges, stockState, stockLabel, productImg } from './proKit';
 import { keySpecs, variantLine, tableColumns, specValue, sortRows, specText, imgProps } from './elektronicaKit';
 import { useElekDetails, useDetailsWait } from './elektronicaData';
 import { deliveryText } from '../levering';
 import { productPath } from '../productPath';
+import { kies, nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 const VIEW_KEY = 'nimbi-elek-weergave';
 const readView = () => { try { return window.localStorage.getItem(VIEW_KEY) === 'tabel' ? 'tabel' : 'lijst'; } catch { return 'lijst'; } };
@@ -68,12 +70,13 @@ export function ElekRow({ p, i, go, onPick, root, money, compare, detail, rank =
   const badges = cardBadges(p).filter((b) => b.kind !== 'new' && b.kind !== 'sale' && b.kind !== 'low_stock');
   const ks = keySpecs(detail?.attributes, specs);
   const line = variantLine(p);
+  const blad = nieuw() && onPick && rank == null ? keySpecs(detail?.attributes, 6) : []; // overzicht op een breed scherm: specificaties in twee kolommen
   const T = headingLevel || 'span';
   return (
     <article className="shop-elek-row" data-rank={rank || undefined}>
       {rank != null && <span className="shop-elek-rank" aria-label={tNLt`Plaats ${rank}`}>{rank}</span>}
       <a className="shop-elek-row-media" href={`${root}${to}`} onClick={opener(go, to, onPick, p, i)} tabIndex={-1} aria-hidden="true">
-        {img && <img {...imgProps(img, 160)} alt="" loading="lazy" width="160" height="160" />}
+        {img && <img onLoad={nieuw() ? fotoSoort : undefined} {...imgProps(img, kies(160, 320))} alt="" loading="lazy" width="160" height="160" />}
       </a>
       <div className="shop-elek-row-main">
         {p.brand && <span className="shop-elek-row-brand">{p.brand}</span>}
@@ -86,6 +89,7 @@ export function ElekRow({ p, i, go, onPick, root, money, compare, detail, rank =
         {line && !ks.length && <span className="shop-elek-row-variants">{line}</span>}
         {badges.length > 0 && <span className="shop-elek-row-tags">{badges.map((b) => <span key={b.kind}>{b.label}</span>)}</span>}
       </div>
+      {blad.length > 2 && <dl className="shop-elek-row-blad">{blad.map((x) => <div key={x.key}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>}
       <div className="shop-elek-row-side">
         <Price p={p} money={money} />
         <Stock p={p} delivery={detail?.delivery} />

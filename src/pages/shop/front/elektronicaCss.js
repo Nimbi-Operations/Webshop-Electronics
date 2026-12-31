@@ -1,19 +1,19 @@
 // Opmaak van de stijl Elektronica (preset elektronica). Alleen klassen met shop-elek-, plus een paar regels voor
 // gedeelde onderdelen (filters in een overzicht, vergelijkbalk, vergelijkpagina, widgetrijen) die alleen meekomen als
 // het thema een Elektronica-variant gebruikt (themeKit: usesElektronica). Kleuren via de themavariabelen, zodat de
-// winkelier ze kan aanpassen; vaste-breedteletter (IBM Plex Mono, zelf gehost) voor merk en specificaties.
+// winkelier ze kan aanpassen. Cijfers en specificaties in dezelfde letter, met cijfers van gelijke breedte.
 
-const MONO = "'IBM Plex Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace";
+import { vormWaarden } from './vormCss';
 
 /** Gebruikt het thema een variant van de stijl Elektronica (kop, kaart, productpagina, categoriekop of footer)? */
+const MONO = "'IBM Plex Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace"; // cijfers in de vorige vorm
 export const usesElektronica = (layout = {}) => ['header', 'card_style', 'product_page', 'category_header', 'footer'].some((k) => layout?.[k] === 'elektronica');
 
-export function elektronicaCss(scope = '.nimbi-shop') {
+export function elektronicaCss(scope = '.nimbi-shop', nieuw = false) {
   const s = scope;
   const max = 'var(--shop-max,1280px)';
   return [
-    `${s}{--elek-mono:${MONO};--elek-plate:color-mix(in srgb,var(--shop-surface) 100%,transparent);--elek-radius:10px;--elek-rail:248px}`,
-    `${s} .shop-elek-mono{font-family:var(--elek-mono);font-feature-settings:"zero" 0}`,
+    ...(nieuw ? [`${s}{--elek-plate:color-mix(in srgb,var(--shop-surface) 100%,transparent);--elek-radius:10px;--elek-rail:248px}`, `${s} .shop-elek-mono{font-variant-numeric:tabular-nums}`] : [`${s}{--elek-mono:${MONO};--elek-plate:color-mix(in srgb,var(--shop-surface) 100%,transparent);--elek-radius:10px;--elek-rail:248px}`, `${s} .shop-elek-mono{font-family:var(--elek-mono);font-feature-settings:"zero" 0}`]),
     `${s} .shop-elek-textlink{color:var(--shop-text);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}`,
     `${s} .shop-elek-textlink:hover{color:var(--shop-accent)}`,
     `${s} .shop-elek-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:6px;background:var(--shop-accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;border:0;cursor:pointer}`,
@@ -22,7 +22,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-ghost:hover:not(:disabled){border-color:var(--shop-text)}${s} .shop-elek-ghost:disabled{opacity:.5;cursor:default}`,
     `${s} .shop-elek-ghost[aria-pressed="true"]{border-color:var(--shop-text);background:var(--shop-surface)}`,
     // ── Aankondiging
-    `${s} .shop-elek-ann{position:relative;font-family:var(--elek-mono);font-size:12px;letter-spacing:.02em}`,
+    ...(nieuw ? [`${s} .shop-elek-ann{position:relative;font-size:13px}`] : [`${s} .shop-elek-ann{position:relative;font-family:var(--elek-mono);font-size:12px;letter-spacing:.02em}`]),
     `${s} .shop-elek-ann ul{list-style:none;margin:0 auto;padding:7px 40px;max-width:${max};display:flex;justify-content:space-between;gap:24px}`,
     `${s} .shop-elek-ann li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
     `${s} .shop-elek-ann button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:6px;display:flex}`,
@@ -30,11 +30,15 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     // ── Kop en zijbalk
     // Zijbalk vanaf 1200 px: vast links, de hele winkel schuift ernaast (padding op de winkel, ook de footer).
     `${s} .shop-elek-rail{display:none}`,
-    `@media (min-width:1200px){${s}{padding-left:var(--elek-rail)}`
+    ...(nieuw ? [`@media (min-width:1200px){${s}:not(:has(.shop-kassakop)){padding-left:var(--elek-rail)}`
       + `${s} .shop-elek-rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--elek-rail);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;`
       + `background:var(--shop-bg);border-right:1px solid var(--shop-border);z-index:31;padding:18px 0 20px;scrollbar-width:thin}`
       + `${s} .shop-elek-brand--top,${s} .shop-elek-catbtn{display:none!important}`
-      + `${s} .shop-cmpbar{left:var(--elek-rail)!important}}`,
+      + `${s} .shop-cmpbar{left:var(--elek-rail)!important}}`] : [`@media (min-width:1200px){${s}{padding-left:var(--elek-rail)}`
+      + `${s} .shop-elek-rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--elek-rail);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;`
+      + `background:var(--shop-bg);border-right:1px solid var(--shop-border);z-index:31;padding:18px 0 20px;scrollbar-width:thin}`
+      + `${s} .shop-elek-brand--top,${s} .shop-elek-catbtn{display:none!important}`
+      + `${s} .shop-cmpbar{left:var(--elek-rail)!important}}`]),
     `${s} .shop-elek-brand{display:flex;align-items:center;gap:10px;color:var(--shop-text);text-decoration:none;font-family:var(--shop-font-heading);font-weight:800;font-size:21px;letter-spacing:-.03em;white-space:nowrap;min-width:0}`,
     `${s} .shop-elek-brand img{display:block;width:auto;max-width:100%;object-fit:contain;object-position:left center}`,
     `${s} .shop-elek-brand--rail{padding:4px 20px 18px;margin-bottom:6px;border-bottom:1px solid var(--shop-border)}${s} .shop-elek-brand--rail img{max-height:34px}`,
@@ -60,9 +64,9 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     // Kop: telefoon en tablet twee regels (logo met knoppen, daaronder Categorieën en zoeken), groot scherm één regel.
     `${s} .shop-elek-header{top:0;z-index:30;background:var(--shop-bg);border-bottom:1px solid var(--shop-border)}${s} .shop-elek-header[data-sticky]{position:sticky}`,
     `${s} .shop-elek-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 2px 16px}`,
-    `${s} .shop-elek-searchrow{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}`,
-    `@media (min-width:1200px){${s} .shop-elek-header{display:flex;align-items:center;gap:24px;padding:14px 28px}${s} .shop-elek-searchrow{order:1;flex:1;padding:0;max-width:880px}`
-      + `${s} .shop-elek-headrow{order:2;margin-left:auto;padding:0}}`,
+    ...(nieuw ? [`${s} .shop-elek-searchrow{display:flex;gap:8px;align-items:center;padding:6px 16px 10px}`, `@media (min-width:1200px){${s} .shop-elek-header{display:flex;align-items:center;gap:24px;padding:14px 20px}${s} .shop-elek-searchrow{order:1;flex:1;padding:0;max-width:880px}`
+      + `${s} .shop-elek-headrow{order:2;margin-left:auto;padding:0}}`] : [`${s} .shop-elek-searchrow{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}`, `@media (min-width:1200px){${s} .shop-elek-header{display:flex;align-items:center;gap:24px;padding:14px 28px}${s} .shop-elek-searchrow{order:1;flex:1;padding:0;max-width:880px}`
+      + `${s} .shop-elek-headrow{order:2;margin-left:auto;padding:0}}`]),
     `@media (min-width:801px) and (max-width:1199px){${s} .shop-elek-headrow{padding:12px 20px 4px}${s} .shop-elek-searchrow{padding:6px 20px 14px}}`,
     // Onder 1200 px blijft bij scrollen alleen de zoekrij staan. De header krijgt geen eigen vak (display:contents), zodat
     // de zoekrij plakt tegenover de hele winkel; de rij met naam en knoppen scrolt mee.
@@ -73,7 +77,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `@media (max-width:1199px) and (max-height:500px){${s} .shop-elek-searchrow{padding-top:4px;padding-bottom:4px}}`,
     `${s} .shop-elek-hbtns{display:flex;align-items:center;gap:2px}`,
     `${s} .shop-elek-hbtn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;justify-content:center;padding:0 10px;color:var(--shop-text);text-decoration:none;font-size:14px;font-weight:500;border-radius:8px}`,
-    `${s} .shop-elek-hbtn:hover{background:var(--shop-surface)}`,
+    ...(nieuw ? [`${s} .shop-elek-hbtn:has(.shop-elek-count){gap:16px}${s} .shop-elek-hbtn:hover{background:var(--shop-surface)}`] : [`${s} .shop-elek-hbtn:hover{background:var(--shop-surface)}`]),
     `${s} .shop-elek-hbtn-icon{position:relative;display:inline-flex}`,
     `${s} .shop-elek-hbtn-label{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
     `${s} .shop-elek-count{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--shop-accent);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}`,
@@ -102,7 +106,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-sugg-img img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box;mix-blend-mode:multiply}`,
     `${s} .shop-elek-sugg-text{display:flex;flex-direction:column;gap:2px;min-width:0}`,
     `${s} .shop-elek-sugg-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
-    `${s} .shop-elek-sugg-specs,${s} .shop-elek-row-specs,${s} .shop-elek-top-specs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin:0;padding:0;list-style:none}`,
+    ...(nieuw ? [`${s} .shop-elek-sugg-specs,${s} .shop-elek-row-specs,${s} .shop-elek-top-specs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:13px;color:var(--shop-muted);margin:0;padding:0;list-style:none}`] : [`${s} .shop-elek-sugg-specs,${s} .shop-elek-row-specs,${s} .shop-elek-top-specs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin:0;padding:0;list-style:none}`]),
     `${s} .shop-elek-sugg-when{font-size:12.5px;color:#1d6b3e}`,
     `${s} .shop-elek-sugg-price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}`,
     // Sheet met categorieën (onder 1200 px)
@@ -129,13 +133,13 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     // Melding testwinkel (alleen demo): een regel van vaste hoogte, zodat hij niet verspringt als het lettertype laadt.
     `${s} header.shop-elek-header+div:not([class]){height:26px;box-sizing:border-box;padding:0 12px!important;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important}`,
     `${s} .shop-elek-rows{display:grid;border-top:1px solid var(--shop-border)}`,
-    `${s} .shop-elek-row{position:relative;display:grid;grid-template-columns:124px minmax(0,1fr) minmax(170px,210px);grid-template-areas:"media main side";gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--shop-border)}`,
+    `${s} .shop-elek-row{position:relative;display:grid;grid-template-columns:${nieuw ? 184 : 124}px minmax(0,1fr) minmax(170px,210px);grid-template-areas:"media main side";gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--shop-border)}`,
     `${s} .shop-elek-row[data-rank]{grid-template-columns:36px 124px minmax(0,1fr) minmax(170px,210px);grid-template-areas:"rank media main side"}`,
     `${s} .shop-elek-row:hover .shop-elek-row-title a{text-decoration:underline;text-underline-offset:3px}`,
     `${s} .shop-elek-row-media{grid-area:media;display:block;aspect-ratio:1/1;border-radius:8px;background:var(--elek-plate);overflow:hidden}`,
     `${s} .shop-elek-row-media img{display:block;width:100%;height:100%;box-sizing:border-box;padding:7%;object-fit:contain;mix-blend-mode:multiply}`,
     `${s} .shop-elek-row-main{grid-area:main;min-width:0;display:flex;flex-direction:column;gap:6px}`,
-    `${s} .shop-elek-row-brand{display:block;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);text-decoration:none}`,
+    ...(nieuw ? [`${s} .shop-elek-row-brand{display:block;font-size:13px;color:var(--shop-muted);text-decoration:none}`] : [`${s} .shop-elek-row-brand{display:block;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);text-decoration:none}`]),
     `${s} .shop-elek-row-title{display:block;margin:0;font-size:16.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em}`,
     `${s} .shop-elek-row-title a{color:var(--shop-text);text-decoration:none}`,
     `${s} .shop-elek-row-title a::after{content:"";position:absolute;inset:0;z-index:1}`,
@@ -143,6 +147,13 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-row-specs{font-size:12.5px;color:var(--shop-text)}`,
     `${s} .shop-elek-row-variants{font-size:13px;color:var(--shop-muted)}`,
     `${s} .shop-elek-row-tags span{display:inline-block;font-size:12px;font-weight:600;color:var(--shop-text);margin-right:10px}`,
+    // Overzicht op een breed scherm: tussen naam en prijs de specificaties van het product, met hun naam erbij.
+    ...(nieuw ? [`${s} .shop-elek-row-blad{display:none;margin:0}`,
+      `${s} .shop-elek-results{container:elekrijen / inline-size}`,
+      `@container elekrijen (min-width:820px){${s} .shop-elek-row:has(.shop-elek-row-blad){grid-template-columns:184px minmax(0,1fr) minmax(0,1.35fr) minmax(170px,190px);grid-template-areas:"media main blad side";gap:8px 28px}`
+        + `${s} .shop-elek-row:has(.shop-elek-row-blad) .shop-elek-row-specs{display:none}`
+        + `${s} .shop-elek-row-blad{grid-area:blad;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;align-self:center}`
+        + `${s} .shop-elek-row-blad dt{font-size:13px;color:var(--shop-muted)}${s} .shop-elek-row-blad dd{margin:1px 0 0;font-size:14px;font-weight:600;line-height:1.3;color:var(--shop-text)}}`] : []),
     `${s} .shop-elek-row-side{grid-area:side;display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}`,
     `${s} .shop-elek-rank{grid-area:rank;font-family:var(--shop-font-heading);font-size:26px;font-weight:800;letter-spacing:-.04em;color:var(--shop-text);font-variant-numeric:tabular-nums;line-height:1}`,
     `${s} .shop-elek-price{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px}`,
@@ -159,7 +170,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-cmp{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px 0 8px;border:1px solid var(--shop-border);border-radius:6px;background:var(--shop-bg);font-size:13.5px;font-weight:500;color:var(--shop-text);cursor:pointer}`,
     `${s} .shop-elek-cmp:hover{border-color:var(--shop-text)}${s} .shop-elek-cmp[data-on="1"]{border-color:var(--shop-accent);background:color-mix(in srgb,var(--shop-accent) 6%,var(--shop-bg))}`,
     `${s} .shop-elek-cmp input{width:18px;height:18px;margin:0;accent-color:var(--shop-accent);cursor:pointer}`,
-    `@media (max-width:640px){${s} .shop-elek-row{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"media main" "media side";gap:10px 14px;align-items:start;padding:14px 0}`
+    `@media (max-width:640px){${s} .shop-elek-row{grid-template-columns:${nieuw ? 124 : 96}px minmax(0,1fr);grid-template-areas:"media main" "media side";gap:10px 14px;align-items:start;padding:14px 0}`
       + `${s} .shop-elek-row[data-rank]{grid-template-columns:26px 88px minmax(0,1fr);grid-template-areas:"rank media main" "rank media side"}${s} .shop-elek-rank{font-size:20px;padding-top:4px}`
       + `${s} .shop-elek-row-title{font-size:15px}${s} .shop-elek-row-specs{font-size:12px}`
       + `${s} .shop-elek-row-side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:6px 10px}${s} .shop-elek-price{justify-content:flex-start}`
@@ -173,7 +184,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-table{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}`,
     `${s} .shop-elek-table th,${s} .shop-elek-table td{padding:12px 14px;border-bottom:1px solid var(--shop-border);text-align:left;vertical-align:middle}`,
     `${s} .shop-elek-table tbody tr:last-child>*{border-bottom:0}`,
-    `${s} .shop-elek-table thead th{font-family:var(--elek-mono);font-size:12px;font-weight:500;color:var(--shop-muted);white-space:nowrap;background:var(--shop-surface)}`,
+    ...(nieuw ? [`${s} .shop-elek-table thead th{font-size:13px;font-weight:500;color:var(--shop-muted);white-space:nowrap;background:var(--shop-surface)}`] : [`${s} .shop-elek-table thead th{font-family:var(--elek-mono);font-size:12px;font-weight:500;color:var(--shop-muted);white-space:nowrap;background:var(--shop-surface)}`]),
     `${s} .shop-elek-table thead th button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}`,
     `${s} .shop-elek-table thead th[aria-sort="ascending"],${s} .shop-elek-table thead th[aria-sort="descending"]{color:var(--shop-text)}`,
     `${s} .shop-elek-sorticon{font-family:var(--shop-font-body,inherit);opacity:.7}`,
@@ -204,14 +215,14 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-linkbtn{min-height:40px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--shop-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}`,
     `${s} .shop-elek-kh{max-width:${max};margin:28px auto 56px;padding:0 24px}`,
     `${s} .shop-elek-kh-head{margin:0 0 18px}`,
-    `${s} main .shop-elek-kh-head h2.shop-title{margin:0 0 6px;font-size:clamp(28px,3.2vw,42px)!important;line-height:1.05;letter-spacing:-.035em;font-weight:800;max-width:22ch}`,
+    ...(nieuw ? [`${s} main .shop-elek-kh-head h2.shop-title{margin:0 0 6px;font-size:clamp(28px,3.2vw,42px);line-height:1.05;letter-spacing:-.035em;font-weight:800;max-width:22ch}`] : [`${s} main .shop-elek-kh-head h2.shop-title{margin:0 0 6px;font-size:clamp(28px,3.2vw,42px)!important;line-height:1.05;letter-spacing:-.035em;font-weight:800;max-width:22ch}`]),
     `${s} .shop-elek-kh-head p{margin:0;color:var(--shop-muted);font-size:16px;line-height:1.5;max-width:62ch}`,
     `${s} .shop-elek-kh-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}`,
     `${s} .shop-elek-kh-steps li>*{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0 0;border:0;border-top:3px solid var(--shop-border);background:none;font:inherit;font-size:14px;color:var(--shop-muted);text-align:left}`,
     `${s} .shop-elek-kh-steps li[data-state="done"]>*{border-top-color:var(--shop-text);color:var(--shop-text);cursor:pointer}`,
     `${s} .shop-elek-kh-steps li[data-state="done"] button:hover .shop-elek-kh-pick{text-decoration:underline}`,
     `${s} .shop-elek-kh-steps li[data-state="now"]>*{border-top-color:var(--shop-accent);color:var(--shop-text);font-weight:600}`,
-    `${s} .shop-elek-kh-n{font-family:var(--elek-mono);font-size:12px;flex:0 0 auto}`,
+    ...(nieuw ? [`${s} .shop-elek-kh-n{font-size:13px;flex:0 0 auto}`] : [`${s} .shop-elek-kh-n{font-family:var(--elek-mono);font-size:12px;flex:0 0 auto}`]),
     `${s} .shop-elek-kh-pick{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
     `${s} .shop-elek-kh-body{margin-top:22px;outline:none}`,
     `${s} .shop-elek-kh-q{border:0;margin:0;padding:0;min-width:0}`,
@@ -221,7 +232,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-kh-answers button:hover{border-color:var(--shop-text)}`,
     `${s} .shop-elek-kh-answers button[aria-pressed="true"]{border-color:var(--shop-accent);box-shadow:inset 0 0 0 1px var(--shop-accent)}`,
     `${s} .shop-elek-kh-nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin-top:14px}`,
-    `${s} .shop-elek-kh-count{margin-left:auto;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`,
+    ...(nieuw ? [`${s} .shop-elek-kh-count{margin-left:auto;font-size:13px;color:var(--shop-muted)}`] : [`${s} .shop-elek-kh-count{margin-left:auto;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`]),
     `${s} .shop-elek-kh-wait{color:var(--shop-muted)}`,
     `${s} .shop-elek-kh-label{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--shop-accent)}`,
     `${s} .shop-elek-kh-best{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:28px;align-items:center;padding:22px;border-radius:14px;background:var(--shop-surface)}`,
@@ -231,19 +242,43 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-kh-why{margin:0 0 12px;font-size:14.5px}`,
     `${s} .shop-elek-kh-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;margin:0 0 16px}`,
     `${s} .shop-elek-kh-specs>div{padding:8px 0;border-top:1px solid var(--shop-border)}`,
-    `${s} .shop-elek-kh-specs dt{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}${s} .shop-elek-kh-specs dd{margin:2px 0 0;font-size:14.5px;font-weight:600}`,
+    ...(nieuw ? [`${s} .shop-elek-kh-specs dt{font-size:13px;color:var(--shop-muted)}${s} .shop-elek-kh-specs dd{margin:2px 0 0;font-size:14.5px;font-weight:600}`] : [`${s} .shop-elek-kh-specs dt{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}${s} .shop-elek-kh-specs dd{margin:2px 0 0;font-size:14.5px;font-weight:600}`]),
     `${s} .shop-elek-kh-buy{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}${s} .shop-elek-kh-buy .shop-elek-price{justify-content:flex-start}`,
     `${s} .shop-elek-kh-more{margin-top:22px}`,
     `${s} .shop-elek-kh-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;margin-top:16px}`,
     `${s} .shop-elek-kh-none p{margin:0 0 12px;font-size:16px}`,
-    `@media (max-width:640px){${s} .shop-elek-kh{margin-top:16px;padding:0 16px}${s} .shop-elek-kh-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}`
+    ...(nieuw ? [`@media (max-width:640px){${s} .shop-elek-kh{margin-top:16px;padding:0 16px}${s} .shop-elek-kh-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}`
+      + `${s} .shop-elek-kh-steps li:not([data-state="now"]) .shop-elek-kh-pick{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}`
+      + `${s} .shop-elek-kh-steps li[data-state="now"]{grid-column:span 1}${s} .shop-elek-kh-steps li>*{font-size:13px;gap:6px}`
+      // Telefoon: antwoorden als pillen in twee kolommen van vaste hoogte (verspringt niet als het lettertype laadt),
+      // zodat de toplijsten nog boven de vouw beginnen. De uitleg onder de kop valt weg; de stappen zeggen genoeg.
+      + `${s} .shop-elek-kh-answers{grid-template-columns:1fr 1fr;gap:8px}${s} .shop-elek-kh-answers button{height:44px;min-height:0;font-size:15px;padding:0 16px;border-radius:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`
+      + `${s} main .shop-elek-kh-head h2.shop-title{font-size:24px;min-height:2.1em}${s} .shop-elek-kh-head p{display:none}${s} .shop-elek-kh-body{margin-top:16px}`
+      + `${s} .shop-elek-kh-q legend{font-size:17px;margin-bottom:10px}${s} .shop-elek-kh-best{grid-template-columns:1fr;padding:16px;gap:14px}${s} .shop-elek-kh-best-media{max-width:220px}}`] : [`@media (max-width:640px){${s} .shop-elek-kh{margin-top:16px;padding:0 16px}${s} .shop-elek-kh-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}`
       + `${s} .shop-elek-kh-steps li:not([data-state="now"]) .shop-elek-kh-pick{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}`
       + `${s} .shop-elek-kh-steps li[data-state="now"]{grid-column:span 1}${s} .shop-elek-kh-steps li>*{font-size:13px;gap:6px}`
       // Telefoon: antwoorden als pillen in twee kolommen van vaste hoogte (verspringt niet als het lettertype laadt),
       // zodat de toplijsten nog boven de vouw beginnen. De uitleg onder de kop valt weg; de stappen zeggen genoeg.
       + `${s} .shop-elek-kh-answers{grid-template-columns:1fr 1fr;gap:8px}${s} .shop-elek-kh-answers button{height:44px;min-height:0;font-size:15px;padding:0 16px;border-radius:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`
       + `${s} main .shop-elek-kh-head h2.shop-title{font-size:24px!important;min-height:2.1em}${s} .shop-elek-kh-head p{display:none}${s} .shop-elek-kh-body{margin-top:16px}`
-      + `${s} .shop-elek-kh-q legend{font-size:17px;margin-bottom:10px}${s} .shop-elek-kh-best{grid-template-columns:1fr;padding:16px;gap:14px}${s} .shop-elek-kh-best-media{max-width:220px}}`,
+      + `${s} .shop-elek-kh-q legend{font-size:17px;margin-bottom:10px}${s} .shop-elek-kh-best{grid-template-columns:1fr;padding:16px;gap:14px}${s} .shop-elek-kh-best-media{max-width:220px}}`]),
+    // Toplijsten in de nieuwe vorm: donkere band, links de foto tot aan de rand, rechts de lijst.
+    ...(nieuw ? [`${s} .shop-elek-podium{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);margin:0 0 64px;background:var(--shop-text);color:var(--shop-bg)}`,
+      `${s} .shop-elek-podium-foto{position:relative;min-height:600px;background:var(--elek-plate);overflow:hidden}`,
+      `${s} .shop-elek-podium-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}${s} .shop-elek-podium-foto[data-foto=los]{background:#fff}${s} .shop-elek-podium-foto[data-foto=los] img{object-fit:contain;padding:9%;box-sizing:border-box}`,
+      `${s} .shop-elek-podium-nr{position:absolute;right:0;bottom:0;min-width:124px;height:132px;padding:0 20px;box-sizing:border-box;display:grid;place-items:center;background:var(--shop-text);color:var(--shop-bg);font-family:var(--shop-font-heading);font-size:104px;font-weight:700;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}`,
+      `${s} .shop-elek-podium-text{min-width:0;padding:52px 40px 40px 48px}`,
+      `${s} .shop-elek-podium h2.shop-title{margin:0;color:inherit}${s} .shop-elek-podium .shop-elek-note{color:inherit;opacity:.78;margin:6px 0 0;font-size:14px}`,
+      `${s} .shop-elek-podium-tabs{display:flex;gap:0 24px;overflow-x:auto;scrollbar-width:none;margin:22px 0 0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}`,
+      `${s} .shop-elek-podium-tabs button{flex:none;min-height:48px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:inherit;opacity:.78;font:inherit;font-size:16px;font-weight:600;cursor:pointer}${s} .shop-elek-podium-tabs button[aria-selected="true"]{border-color:currentColor;opacity:1}`,
+      `${s} .shop-elek-podium ol{list-style:none;margin:0;padding:0}`,
+      `${s} .shop-elek-podium li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 14px;align-items:center;min-height:76px;padding:10px 0;box-sizing:border-box;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}`,
+      `${s} .shop-elek-podium .shop-elek-rank{grid-area:auto;color:inherit;font-size:24px;opacity:.6}${s} .shop-elek-podium li[data-on] .shop-elek-rank{opacity:1}`,
+      `${s} .shop-elek-podium-naam{min-width:0;display:flex;flex-direction:column;gap:3px}${s} .shop-elek-podium-naam>a{color:inherit;text-decoration:none;font-size:16px;font-weight:600;line-height:1.3}${s} .shop-elek-podium-naam>a::after{content:"";position:absolute;inset:0}${s} .shop-elek-podium li:hover a,${s} .shop-elek-podium li:focus-within a{text-decoration:underline;text-underline-offset:3px}`,
+      `${s} .shop-elek-podium .shop-elek-top-specs{color:inherit;opacity:.78;font-size:13.5px}${s} .shop-elek-podium .shop-elek-top-price{grid-area:auto;align-self:center;font-size:17px;text-align:right}`,
+      `${s} .shop-elek-podium .shop-elek-textlink{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:inherit}${s} .shop-elek-podium :focus-visible{outline:2px solid currentColor;outline-offset:3px}`,
+      `@media (max-width:999px){${s} .shop-elek-podium{grid-template-columns:minmax(0,1fr);margin-bottom:44px}${s} .shop-elek-podium-foto{min-height:0;aspect-ratio:4/3;max-height:460px;width:100%}${s} .shop-elek-podium-text{padding:28px 24px 24px}${s} .shop-elek-podium-nr{min-width:76px;height:80px;font-size:60px}}`,
+      `@media (max-width:640px){${s} .shop-elek-podium-text{padding:24px 16px 20px}${s} .shop-elek-podium-tabs{margin:16px -16px 0;padding:0 16px;gap:0 22px}${s} .shop-elek-podium li{grid-template-columns:26px minmax(0,1fr) auto;gap:0 10px}${s} .shop-elek-podium-naam>a{font-size:15px}}`] : []),
     `${s} .shop-elek-top-tabs{display:none}`,
     `${s} .shop-elek-top-cols{display:grid;grid-template-columns:repeat(var(--elek-top,4),minmax(0,1fr));gap:24px}`,
     `${s} .shop-elek-top-col{min-width:0;border-top:2px solid var(--shop-text)}`,
@@ -283,7 +318,11 @@ export function elektronicaCss(scope = '.nimbi-shop') {
       + `${s} .shop-elek-deal-buy .shop-elek-btn{align-self:auto}}`,
     `@media (max-width:640px){${s} .shop-elek-deal-in{grid-template-columns:1fr;gap:14px;padding:16px}${s} .shop-elek-deal-media{max-width:200px;width:100%;justify-self:center}`
       + `${s} .shop-elek-deal-title{font-size:20px}${s} .shop-elek-deal-buy{gap:10px}${s} .shop-elek-deal-buy .shop-elek-btn{flex:1 1 100%}}`,
-    `@media (min-width:1280px){${s} .shop-elek-list .shop-elek-rows{grid-template-columns:1fr 1fr;column-gap:40px}${s} .shop-elek-list .shop-elek-row{grid-template-columns:104px minmax(0,1fr) minmax(130px,170px);gap:8px 16px}}`,
+    // Rij op de voorpagina. Nieuwe vorm: kaarten met de foto over de volle breedte, op een telefoon een lijst met een grotere foto.
+    ...(nieuw ? [`@media (min-width:641px){${s} .shop-elek-list .shop-elek-rows{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:32px 24px;border-top:0}`
+      + `${s} .shop-elek-list .shop-elek-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "main" "side";grid-template-rows:auto 1fr auto;gap:12px;align-items:start;padding:0;border-bottom:0}`
+      + `${s} .shop-elek-list .shop-elek-row-side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left}${s} .shop-elek-list .shop-elek-row-side .shop-elek-stock{order:3;flex:1 1 100%}}`]
+      : [`@media (min-width:1280px){${s} .shop-elek-list .shop-elek-rows{grid-template-columns:1fr 1fr;column-gap:40px}${s} .shop-elek-list .shop-elek-row{grid-template-columns:104px minmax(0,1fr) minmax(130px,170px);gap:8px 16px}}`]),
     // ── Productpagina
     `${s} .shop-elek-pdp-wrap{padding-top:4px}`,
     `${s} .shop-elek-pdp-title{margin:0 0 18px}`,
@@ -298,7 +337,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-gallery{min-width:0}`,
     `${s} .shop-elek-stage{position:relative;aspect-ratio:1/1;border-radius:12px;background:var(--elek-plate);overflow:hidden}`,
     `${s} .shop-elek-stage img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:7%;object-fit:contain;mix-blend-mode:multiply}`,
-    `${s} .shop-elek-stage-count{position:absolute;left:12px;bottom:10px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`,
+    ...(nieuw ? [`${s} .shop-elek-stage-count{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--shop-muted)}`] : [`${s} .shop-elek-stage-count{position:absolute;left:12px;bottom:10px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`]),
     `${s} .shop-elek-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--shop-border);background:var(--shop-bg);color:var(--shop-text);display:flex;align-items:center;justify-content:center;cursor:pointer}`,
     `${s} .shop-elek-arrow:hover{border-color:var(--shop-text)}`,
     `${s} .shop-elek-thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:thin}`,
@@ -309,7 +348,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-keys h2{margin:0 0 10px;font-size:16px;font-weight:700}`,
     `${s} .shop-elek-keyspecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:0}`,
     `${s} .shop-elek-keyspecs>div{padding:10px 0;border-top:1px solid var(--shop-border);min-width:0}`,
-    `${s} .shop-elek-keyspecs dt{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin-bottom:3px}`,
+    ...(nieuw ? [`${s} .shop-elek-keyspecs dt{font-size:13px;color:var(--shop-muted);margin-bottom:3px}`] : [`${s} .shop-elek-keyspecs dt{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin-bottom:3px}`]),
     `${s} .shop-elek-keyspecs dd{margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}`,
     `${s} .shop-elek-proscons{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}`,
     `${s} .shop-elek-proscons h3{margin:0 0 8px;font-size:14px;font-weight:700}`,
@@ -332,7 +371,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-option:disabled{opacity:.5;cursor:default}${s} .shop-elek-option:disabled .shop-elek-option-name{text-decoration:line-through}`,
     `${s} .shop-elek-option-name{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600}`,
     `${s} .shop-elek-option-name i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}`,
-    `${s} .shop-elek-option-sub{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`,
+    ...(nieuw ? [`${s} .shop-elek-option-sub{font-size:13px;color:var(--shop-muted)}`] : [`${s} .shop-elek-option-sub{font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted)}`]),
     `${s} .shop-elek-status{display:flex;flex-direction:column;gap:6px}`,
     `${s} .shop-elek-status .shop-elek-stock{font-size:14.5px;font-weight:600}`,
     `${s} .shop-elek-delivery{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#1d6b3e}`,
@@ -364,11 +403,11 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-inbox ul{list-style:none;margin:0;padding:0}${s} .shop-elek-inbox li{padding:9px 0;border-top:1px solid var(--shop-border);font-size:14.5px}${s} .shop-elek-inbox li:first-child{border-top:0}`,
     `${s} .shop-elek-cmptable{min-width:560px}${s} .shop-elek-cmptable thead th{background:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--shop-text);white-space:normal;vertical-align:top;min-width:128px}`,
     `${s} .shop-elek-cmptable thead th .shop-elek-table-img{margin-bottom:8px}`,
-    `${s} .shop-elek-cmptable tbody th{font-family:var(--elek-mono);font-size:12px;font-weight:500;color:var(--shop-muted);min-width:110px;max-width:140px}`,
+    ...(nieuw ? [`${s} .shop-elek-cmptable tbody th{font-size:13px;font-weight:500;color:var(--shop-muted);min-width:110px;max-width:140px}`] : [`${s} .shop-elek-cmptable tbody th{font-family:var(--elek-mono);font-size:12px;font-weight:500;color:var(--shop-muted);min-width:110px;max-width:140px}`]),
     `${s} .shop-elek-cmptable [data-self]{background:color-mix(in srgb,var(--shop-accent) 5%,var(--shop-bg))}`,
     `${s} .shop-elek-buybar{display:none}`,
     `@media (max-width:1100px) and (min-width:901px){${s} .shop-elek-pdp{grid-template-columns:minmax(0,1fr) 320px;gap:0 28px}${s} .shop-elek-pdp-top{grid-template-columns:1fr}}`,
-    `@media (max-width:900px){${s} .shop-elek-pdp{display:flex;flex-direction:column;align-items:stretch;gap:20px}${s} .shop-elek-pdp-top{display:contents}${s} .shop-elek-keys{order:2}${s} .shop-elek-pdp-rest{order:3}${s} .shop-elek-buy{order:1}`
+    ...(nieuw ? [`@media (max-width:900px){${s} .shop-elek-pdp{display:flex;flex-direction:column;align-items:stretch;gap:20px}${s} .shop-elek-pdp-top{display:contents}${s} .shop-elek-keys{order:2}${s} .shop-elek-pdp-rest{order:3}${s} .shop-elek-buy{order:1}`
       + `${s} .shop-elek-gallery{max-width:520px;width:100%;margin:0 auto}${s} .shop-elek-buy{position:static;padding:0;border:0;border-radius:0}${s} .shop-elek-bigprice{font-size:30px}`
       + `${s} .shop-elek-overview[data-box]{grid-template-columns:1fr}${s} .shop-elek-section{padding-top:28px}`
       + `${s} .shop-elek-pdp-wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom))}`
@@ -376,16 +415,20 @@ export function elektronicaCss(scope = '.nimbi-shop') {
       + `background:var(--shop-bg);border-top:1px solid var(--shop-border);box-shadow:0 -6px 20px rgba(18,22,28,.08)}`
       + `${s} .shop-elek-buybar-price{display:flex;flex-direction:column;min-width:0}${s} .shop-elek-buybar-stock{font-size:12.5px;color:#1d6b3e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`
       + `${s} .shop-elek-buybar-stock[data-state="out"]{color:var(--shop-muted)}${s} .shop-elek-buybar .shop-elek-add{flex:0 0 auto;height:48px;padding:0 22px}`
-      + `${s}:has(.shop-elek-buybar) .shop-cmpbar{bottom:calc(68px + env(safe-area-inset-bottom))!important}}`,
+      + `${s}:has(.shop-elek-buybar) .shop-hulpknop{bottom:104px}${s}:has(.shop-elek-buybar) .shop-cmpbar{bottom:calc(68px + env(safe-area-inset-bottom))!important}}`] : [`@media (max-width:900px){${s} .shop-elek-pdp{display:flex;flex-direction:column;align-items:stretch;gap:20px}${s} .shop-elek-pdp-top{display:contents}${s} .shop-elek-keys{order:2}${s} .shop-elek-pdp-rest{order:3}${s} .shop-elek-buy{order:1}`
+      + `${s} .shop-elek-gallery{max-width:520px;width:100%;margin:0 auto}${s} .shop-elek-buy{position:static;padding:0;border:0;border-radius:0}${s} .shop-elek-bigprice{font-size:30px}`
+      + `${s} .shop-elek-overview[data-box]{grid-template-columns:1fr}${s} .shop-elek-section{padding-top:28px}`
+      + `${s} .shop-elek-pdp-wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom))}`
+      + `${s} .shop-elek-buybar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));`
+      + `background:var(--shop-bg);border-top:1px solid var(--shop-border);box-shadow:0 -6px 20px rgba(18,22,28,.08)}`
+      + `${s} .shop-elek-buybar-price{display:flex;flex-direction:column;min-width:0}${s} .shop-elek-buybar-stock{font-size:12.5px;color:#1d6b3e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`
+      + `${s} .shop-elek-buybar-stock[data-state="out"]{color:var(--shop-muted)}${s} .shop-elek-buybar .shop-elek-add{flex:0 0 auto;height:48px;padding:0 22px}`
+      + `${s}:has(.shop-elek-buybar) .shop-cmpbar{bottom:calc(68px + env(safe-area-inset-bottom))!important}}`]),
     `@media (max-width:420px){${s} .shop-elek-options>div{grid-template-columns:1fr 1fr}${s} .shop-elek-arrow{display:none}${s} .shop-elek-keyspecs{grid-template-columns:1fr 1fr}}`,
-    // Widgetrijen (Vergelijkbare producten, Nieuw binnen): plaat zoals de kaart, geen labels, merk zonder hoofdletters.
-    `${s} .shop-wcard-media{aspect-ratio:1/1!important;border-radius:7px}${s} .shop-wcard-media img{padding:4%!important}`,
-    `${s} .shop-wcard>div[style*="flex-wrap"]{display:none!important}`,
-    `${s} .shop-wcard>div[style*="uppercase"]{text-transform:none!important;letter-spacing:0!important;font-family:var(--elek-mono);margin-top:10px!important}`,
     // ── Productrij (gedeeld), sectiekoppen
-    `${s} .shop-carousel-btn{border-radius:50%;width:40px;height:40px}`,
+    ...(nieuw ? [`${s} .shop-carousel-btn{border-radius:50%}${s} [data-foto=deels]>img{object-fit:cover!important;padding:0!important;mix-blend-mode:normal!important}`] : [`${s} .shop-wcard-media{aspect-ratio:1/1!important;border-radius:7px}${s} .shop-wcard-media img{padding:4%!important}`, `${s} .shop-wcard>div[style*="flex-wrap"]{display:none!important}`, `${s} .shop-wcard>div[style*="uppercase"]{text-transform:none!important;letter-spacing:0!important;font-family:var(--elek-mono);margin-top:10px!important}`, `${s} .shop-carousel-btn{border-radius:50%;width:40px;height:40px}`]),
     `${s} .shop-title{letter-spacing:-.02em}`,
-    `${s} main h2.shop-title{font-size:clamp(22px,2.4vw,28px)!important;font-weight:700}`,
+    ...(nieuw ? [`${s} main h2.shop-title{font-size:clamp(22px,2.4vw,30px)}`] : [`${s} main h2.shop-title{font-size:clamp(22px,2.4vw,28px)!important;font-weight:700}`]),
     // ── Homepage
     `${s} .shop-elek-hero{position:relative;max-width:${max};margin:20px auto 44px;padding:0 20px}`,
     `${s} .shop-elek-hero-media{position:relative;height:var(--elek-hero-h,520px);min-height:300px;border-radius:14px;overflow:hidden;background:var(--shop-surface)}`,
@@ -422,12 +465,12 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `@media (max-width:520px){${s} .shop-elek-brands{grid-template-columns:repeat(2,minmax(0,1fr))}${s} .shop-elek-brands a{height:68px;font-size:17px}}`,
     `${s} .shop-elek-faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 64px;align-items:start}`,
     `${s} .shop-elek-faq-intro h2{margin:6px 0 12px}${s} .shop-elek-faq-intro p{color:var(--shop-muted);line-height:1.6;margin:0 0 14px}`,
-    `${s} .shop-elek-faq-intro .shop-elek-mono{font-size:12px;margin:0}`,
+    ...(nieuw ? [`${s} .shop-elek-faq-intro .shop-elek-mono{font-size:13px;margin:0}`] : [`${s} .shop-elek-faq-intro .shop-elek-mono{font-size:12px;margin:0}`]),
     `${s} .shop-elek-faq-list{border-top:1px solid var(--shop-text)}`,
     `${s} .shop-elek-faq details{border-bottom:1px solid var(--shop-border)}`,
     `${s} .shop-elek-faq summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-size:16.5px;font-weight:600;cursor:pointer;list-style:none}`,
     `${s} .shop-elek-faq summary::-webkit-details-marker{display:none}`,
-    `${s} .shop-elek-faq summary::after{content:"+";font-family:var(--elek-mono);font-weight:400;font-size:20px;line-height:1;color:var(--shop-muted)}`,
+    ...(nieuw ? [`${s} .shop-elek-faq summary::after{content:"+";font-weight:400;font-size:20px;line-height:1;color:var(--shop-muted)}`] : [`${s} .shop-elek-faq summary::after{content:"+";font-family:var(--elek-mono);font-weight:400;font-size:20px;line-height:1;color:var(--shop-muted)}`]),
     `${s} .shop-elek-faq details[open] summary::after{content:"\\2212"}`,
     `${s} .shop-elek-faq details p{margin:0 0 18px;max-width:64ch;line-height:1.65;color:var(--shop-muted)}`,
     `@media (max-width:860px){${s} .shop-elek-faq{grid-template-columns:1fr}}`,
@@ -448,7 +491,7 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `@media (max-width:760px){${s} .shop-elek-news-in{grid-template-columns:1fr;padding:32px 18px}${s} .shop-elek-news-row{flex-direction:column}${s} .shop-elek-news-row label{flex:none;display:block}${s} .shop-elek-news-row .shop-elek-btn{min-height:46px}}`,
     // ── Categoriepagina en filters
     `${s} .shop-elek-cathead{margin:0 0 22px}`,
-    `${s} .shop-elek-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin:0 0 14px}`,
+    ...(nieuw ? [`${s} .shop-elek-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;color:var(--shop-muted);margin:0 0 14px}`] : [`${s} .shop-elek-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-muted);margin:0 0 14px}`]),
     `${s} .shop-elek-crumbs a{color:var(--shop-muted);text-decoration:none}${s} .shop-elek-crumbs a:hover{color:var(--shop-text);text-decoration:underline}`,
     `${s} .shop-elek-crumbs [aria-current]{color:var(--shop-text)}`,
     `${s} .shop-elek-cattitle{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 18px}`,
@@ -456,30 +499,30 @@ export function elektronicaCss(scope = '.nimbi-shop') {
     `${s} .shop-elek-cattitle .shop-elek-mono{font-size:13px;color:var(--shop-muted)}`,
     `${s} .shop-elek-subcats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}`,
     `${s} .shop-elek-subcats a{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px;border:1px solid var(--shop-border);border-radius:6px;color:var(--shop-text);text-decoration:none;font-size:14px;font-weight:500;background:var(--shop-bg)}`,
-    `${s} .shop-elek-subcats a:hover{border-color:var(--shop-text)}${s} .shop-elek-subcats .shop-elek-mono{font-size:12px;color:var(--shop-muted)}`,
+    ...(nieuw ? [`${s} .shop-elek-subcats a:hover{border-color:var(--shop-text)}${s} .shop-elek-subcats .shop-elek-mono{font-size:13px;color:var(--shop-muted)}`] : [`${s} .shop-elek-subcats a:hover{border-color:var(--shop-text)}${s} .shop-elek-subcats .shop-elek-mono{font-size:12px;color:var(--shop-muted)}`]),
     `@media (max-width:640px){${s} .shop-elek-subcats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}${s} .shop-elek-subcats a{white-space:nowrap}}`,
     `${s} main aside input[type="checkbox"]{accent-color:var(--shop-accent);width:16px;height:16px}`,
     // ── Vergelijkpagina (gedeeld)
-    `${s} .shop-cmp-t tbody th{font-family:var(--elek-mono);font-weight:500}`,
+    ...(nieuw ? [`${s} .shop-cmp-t tbody th{font-weight:500}`] : [`${s} .shop-cmp-t tbody th{font-family:var(--elek-mono);font-weight:500}`]),
     `${s} .shop-cmp-img{border-radius:8px;background:var(--elek-plate)!important;border:0!important}${s} .shop-cmp-img img{mix-blend-mode:multiply}`,
     `${s} .shop-cmp-cta{border-radius:6px!important}`,
     // ── Footer
     `${s} .shop-elek-footer{margin-top:56px;background:var(--shop-primary);color:color-mix(in srgb,var(--shop-button-text) 72%,var(--shop-primary))}`,
     `${s} .shop-elek-footer a,${s} .shop-elek-footer button{color:color-mix(in srgb,var(--shop-button-text) 80%,var(--shop-primary));text-decoration:none}`,
     `${s} .shop-elek-footer a:hover,${s} .shop-elek-footer button:hover{color:var(--shop-button-text);text-decoration:underline}`,
-    `${s} .shop-elek-footer-before{background:var(--shop-bg);color:var(--shop-text)}`,
+    ...(nieuw ? [`${s} .shop-elek-footer-before *{color:inherit!important}`] : [`${s} .shop-elek-footer-before{background:var(--shop-bg);color:var(--shop-text)}`]),
     `${s} .shop-elek-footer-usps{list-style:none;margin:0 auto;padding:22px 20px;max-width:${max};display:flex;flex-wrap:wrap;gap:12px 36px;border-bottom:1px solid color-mix(in srgb,var(--shop-button-text) 14%,transparent);color:var(--shop-button-text);font-size:14px;font-weight:500}`,
     `${s} .shop-elek-footer-usps li{display:inline-flex;align-items:center;gap:8px}`,
     `${s} .shop-elek-footer-main{max-width:${max};margin:0 auto;padding:44px 20px 36px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(auto-fit,minmax(150px,1fr));gap:32px}`,
     `${s} .shop-elek-footer-name{margin:0 0 10px;font-family:var(--shop-font-heading);font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--shop-button-text)}`,
     `${s} .shop-elek-footer-about>p{margin:0 0 14px;font-size:14px;line-height:1.6;max-width:42ch}`,
     `${s} .shop-elek-footer address{font-style:normal;display:grid;gap:10px;font-size:14px}`,
-    `${s} .shop-elek-footer address .shop-elek-mono{display:block;font-size:12px;opacity:.7;margin-bottom:2px}`,
+    ...(nieuw ? [`${s} .shop-elek-footer address .shop-elek-mono{display:block;font-size:13px;opacity:.7;margin-bottom:2px}`] : [`${s} .shop-elek-footer address .shop-elek-mono{display:block;font-size:12px;opacity:.7;margin-bottom:2px}`]),
     `${s} .shop-elek-footer h2{margin:0 0 14px;font-family:var(--shop-font-heading);font-size:15px;font-weight:600;color:var(--shop-button-text)}`,
     `${s} .shop-elek-footer nav ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px}`,
     `${s} .shop-elek-footer-bottom{max-width:${max};margin:0 auto;padding:18px 20px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;border-top:1px solid color-mix(in srgb,var(--shop-button-text) 14%,transparent);font-size:13px}`,
     `${s} .shop-elek-pay{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}`,
-    `${s} .shop-elek-pay li{padding:4px 8px;border:1px solid color-mix(in srgb,var(--shop-button-text) 22%,transparent);border-radius:4px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-button-text)}`,
+    ...(nieuw ? [`${s} .shop-elek-pay li{padding:4px 8px;border:1px solid color-mix(in srgb,var(--shop-button-text) 22%,transparent);border-radius:4px;font-size:13px;color:var(--shop-button-text)}`] : [`${s} .shop-elek-pay li{padding:4px 8px;border:1px solid color-mix(in srgb,var(--shop-button-text) 22%,transparent);border-radius:4px;font-family:var(--elek-mono);font-size:12px;color:var(--shop-button-text)}`]),
     `${s} .shop-elek-legal{display:flex;flex-wrap:wrap;gap:8px 16px;flex:1}`,
     `${s} .shop-elek-legal button{background:none;border:0;padding:0;font:inherit;cursor:pointer}`,
     `${s} .shop-elek-footer-settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap}`,
@@ -495,3 +538,17 @@ export function elektronicaCss(scope = '.nimbi-shop') {
       + `${s} main select,${s} .shop-elek-footer select{font-size:16px!important}}`,
   ].join('');
 }
+
+// Binnenpagina's en rijen in de stijl Elektronica (waarden voor front/vormCss.js): een specificatieblad. Het overzicht
+// is een tabel met een kopstrook en een lijn per regel.
+export const elektronicaVorm = (s) => vormWaarden(s, {
+  rand: 'clamp(16px,1.6vw,20px)',
+  'kop-letter': 0.52, kop: 'clamp(32px,4vw,54px)', 'kop-dik': 800, 'kop-spatie': '-.045em', 'kop-regel': 1, kop2: '21px', 'kop2-dik': 700, 'kop2-spatie': '-.02em',
+  'vlak-hoek': '8px', bon: 'var(--shop-bg)', 'bon-rand': '1px solid color-mix(in srgb,var(--shop-text) 30%,var(--shop-bg))', 'bon-hoek': '8px', 'bon-pad': '20px', 'veld-hoog': '46px', 'knop-hoog': '48px',
+  'foto-verh': 1, 'foto-hoek': '7px', 'foto-lucht': '6%', kaart: '206px', 'kaart-naam': '14px', mand: '84px', 'merk-hoek': '4px',
+  knop: 'var(--shop-accent)', 'knop-tekst': '#fff', // alle koopknoppen hetzelfde blauw
+})
+  // Links staan de rubrieken al: het menu van account en service ligt daarom boven de inhoud.
+  + `@media (min-width:961px){${s} .shop-dienst{grid-template-columns:minmax(0,1fr);gap:28px}${s} .shop-dienstmenu{position:static;border-bottom:1px solid var(--shop-border)}${s} .shop-dienstmenu ul{display:flex;flex-wrap:wrap;gap:0 24px;border:0}${s} .shop-dienstmenu a{border:0;white-space:nowrap}${s} .shop-dienstmenu a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--shop-accent)}${s} .shop-dienstmenu a[aria-current=page]::after{content:none}}`
+  + `${s} .shop-bonkop{margin:-20px -20px 8px;padding:13px 20px;font-size:16px;letter-spacing:0;background:var(--shop-surface);border-bottom:1px solid var(--shop-border);border-radius:7px 7px 0 0}${s} .shop-bonregel:not(.shop-bontotaal){border-bottom:1px solid var(--shop-border);padding:10px 0}${s} .shop-bonregel.shop-bontotaal{border-top:0;margin-top:0}`
+  + `${s} .shop-stap>.shop-kop2{align-items:center}${s} .shop-stap>.shop-kop2::before{font-size:14px;letter-spacing:0;line-height:26px;min-width:26px;text-align:center;border-radius:4px;background:var(--shop-text);color:var(--shop-bg)}`;

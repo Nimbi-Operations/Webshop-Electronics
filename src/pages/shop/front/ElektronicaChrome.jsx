@@ -12,21 +12,24 @@ import React, { useCallback, useContext, useEffect, useId, useRef, useState } fr
 import { tNL, tNLt } from '../../../i18n/tNL';
 import { linkHref, safeImg, nodeSlug } from './themeKit';
 import { ProIcon } from './ProIcons';
-import { ShopLook } from './proKit';
+import { ShopLook, aantalProducten } from './proKit';
+import { useNarrow } from '../ShopCatalog';
 import { returnCheckText, deliveryText } from '../levering';
 import { productPath } from '../productPath';
 import { keySpecs, specText, imgProps } from './elektronicaKit';
 import { useElekDetails } from './elektronicaData';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
+import { Vanaf } from './geld';
 
 const MONO_CSS = `${BASE_PATH}/fonts/plex-mono/plex-mono.css`;
-/** IBM Plex Mono (zelf gehost, OFL) voor merk, specificaties en kleine labels. */
-export function useElektronicaFont() {
+/** Vorige vorm: IBM Plex Mono (zelf gehost, OFL) voor merk, specificaties en kleine labels. */
+function useElektronicaFont(aan) {
   useEffect(() => {
-    if (document.querySelector('link[data-shop-font="elektronica-mono"]')) return;
+    if (!aan || document.querySelector('link[data-shop-font="elektronica-mono"]')) return;
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = MONO_CSS; l.setAttribute('data-shop-font', 'elektronica-mono');
     document.head.appendChild(l);
-  }, []);
+  }, [aan]);
 }
 
 const nav = (go, to, after) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); after?.(); go(to); };
@@ -183,6 +186,7 @@ export function ElekSearch({ api, go, money }) {
   const [act, setAct] = useState(-1);
   const wrap = useRef(null);
   const id = useId();
+  const smal = useNarrow('(max-width: 560px)');
   useEffect(() => {
     if (!api || q.trim().length < 2) { setS(null); return undefined; }
     let alive = true;
@@ -215,7 +219,7 @@ export function ElekSearch({ api, go, money }) {
             {ks.length > 0 && <span className="shop-elek-sugg-specs">{ks.map((x) => <span key={x.key}>{specText(x)}</span>)}</span>}
             {when && <span className="shop-elek-sugg-when">{when}</span>}
           </span>
-          {p.price != null && <span className="shop-elek-sugg-price">{money(p.price)}</span>}
+          {p.price != null && <span className="shop-elek-sugg-price"><Vanaf p={p} />{money(p.price)}</span>}
         </span>
       ) };
     }),
@@ -233,7 +237,7 @@ export function ElekSearch({ api, go, money }) {
     <form role="search" className="shop-elek-search" ref={wrap} onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(`/?q=${encodeURIComponent(q.trim())}`); }}>
       <ProIcon name="search" size={19} />
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} aria-label={tNL("Zoeken")}
-        placeholder={tNL("Zoek op product, merk of specificatie")} role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list"
+        placeholder={(nieuw() ? smal ? tNL("Zoek een product") : tNL("Zoek op product, merk of specificatie") : tNL("Zoek op product, merk of specificatie"))} role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list"
         aria-activedescendant={act >= 0 && open ? `${id}-o${act}` : undefined} enterKeyHint="search" autoComplete="off" />
       <button type="submit" className="shop-elek-search-go">{tNL("Zoeken")}</button>
       {open && (
@@ -253,7 +257,7 @@ export function ElekSearch({ api, go, money }) {
  * menu: useMenuItems. search (het gewone zoekveld) wordt niet gebruikt: deze stijl heeft een eigen zoekveld.
  */
 export function ElektronicaHeader({ theme, shop, root, go, menu, Link }) {
-  useElektronicaFont();
+  useElektronicaFont(!nieuw());
   const look = useContext(ShopLook) || {};
   const counts = look.winkel || {};
   const [sheet, setSheet] = useState(false);
@@ -327,7 +331,7 @@ export function ElektronicaCategoryNav({ trail, kids, title, showTitle, showTrai
       {node && showTitle && (
         <div className="shop-elek-cattitle">
           <h1>{title}</h1>
-          {node.count != null && <span className="shop-elek-mono">{tNLt`${node.count} producten`}</span>}
+          {node.count != null && <span className="shop-elek-mono">{aantalProducten(node.count)}</span>}
         </div>
       )}
       {kids.length > 0 && (

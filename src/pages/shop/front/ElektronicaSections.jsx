@@ -6,10 +6,11 @@
 // zonder iets opnieuw in te vullen.
 
 import React, { useContext, useId, useRef, useState } from 'react';
+import { fotoSoort } from './fotoSoort';
 import { tNL, tNLt } from '../../../i18n/tNL';
 import { ThemeLink } from './ShopChrome';
 import { safeImg, linkHref } from './themeKit';
-import { ShopLook } from './proKit';
+import { ShopLook, aantalProducten } from './proKit';
 import { withSeasonUsp } from '../levering';
 import { useAutoImage, linkSource, useTopBrands, useTopCategories, useBrandPages, brandLink, useLoad, useSourceProducts, sourceUrl, sourceLink } from './storeData';
 import { productImg } from './proKit';
@@ -18,6 +19,8 @@ import { combineFilters, keuzehulpUrl, keuzehulpStarted, keuzehulpFinished } fro
 import { keySpecs, rankByWish, dealOfDay, specText, imgProps } from './elektronicaKit';
 import { useElekDetails } from './elektronicaData';
 import { ElektronicaProductGrid, ElekRow, CompareBox, Price, stockLine } from './ElektronicaCards';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
+import { Vanaf } from './geld';
 
 const nav = (go, to) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(to); };
 import { useShopMarketing, InterestChoice } from '../marketing/ShopMarketing';
@@ -72,7 +75,7 @@ function DeptTile({ api, tile, root, go }) {
     <ThemeLink link={tile.link} root={root} go={go} className="shop-elek-tile">
       <span className="shop-elek-tile-plate">{img && <img {...imgProps(img, 240)} alt={own ? (tile.image_alt || '') : ''} width="240" height="240" loading="lazy" />}</span>
       <span className="shop-elek-tile-name">{tile.label}</span>
-      {tile.count != null && <span className="shop-elek-mono shop-elek-tile-count">{tNLt`${tile.count} producten`}</span>}
+      {tile.count != null && <span className="shop-elek-mono shop-elek-tile-count">{aantalProducten(tile.count)}</span>}
     </ThemeLink>
   );
 }
@@ -355,18 +358,73 @@ function TopList({ api, item, root, go, money, active, base }) {
           return (
             <li key={p.ref}>
               <span className="shop-elek-rank" aria-hidden="true">{i + 1}</span>
-              <span className="shop-elek-top-img">{productImg(p.image) && <img {...imgProps(p.image, 72)} alt="" loading="lazy" width="72" height="72" />}</span>
+              <span className="shop-elek-top-img">{productImg(p.image) && <img onLoad={nieuw() ? fotoSoort : undefined} {...imgProps(p.image, 72)} alt="" loading="lazy" width="72" height="72" />}</span>
               <span className="shop-elek-top-text">
                 <a href={`${root}${to}`} onClick={nav(go, to)}><span className="shop-sr-only">{tNLt`Plaats ${i + 1}: `}</span>{p.title}</a>
                 {ks.length > 0 && <span className="shop-elek-top-specs">{ks.map((x) => <span key={x.key}>{specText(x)}</span>)}</span>}
               </span>
-              <span className="shop-elek-top-price">{money(p.price)}</span>
+              <span className="shop-elek-top-price"><Vanaf p={p} />{money(p.price)}</span>
             </li>
           );
         })}
         {!items.length && [0, 1, 2].map((i) => <li key={i} className="shop-elek-top-empty" aria-hidden="true"><span className="shop-elek-rank">{i + 1}</span></li>)}
       </ol>
     </div>
+  );
+}
+/**
+ * Nieuwe vorm: een donkere band over de volle breedte. Links groot de foto van het product dat je aanwijst, met zijn
+ * plaats, rechts de vijf populairste van de gekozen categorie. Op een telefoon staat de foto van nummer 1 bovenaan.
+ */
+function TopStage({ api, items, title, id, base, cur, setCur, keyNav, root, go, money }) {
+  const item = items[cur];
+  const src = linkSource(item.link);
+  const url = src?.type === 'category' ? `/products?limit=5&sort=popular&categories=${encodeURIComponent(src.value)}` : (src ? `${sourceUrl(src, 5)}&sort=popular` : null);
+  const [d] = useLoad(api, url ? `elek-top|${url}` : null, () => api(url));
+  const list = Array.isArray(d?.products) ? d.products.slice(0, 5) : [];
+  const details = useElekDetails(api, list.map((p) => p.ref));
+  const [wijs, setWijs] = useState(0);
+  const at = wijs < list.length ? wijs : 0;
+  const big = list[at];
+  const foto = big && productImg(big.image);
+  const kies1 = (i) => { setCur(i); setWijs(0); };
+  return (
+    <section className="shop-elek-podium" aria-labelledby={id}>
+      <div className="shop-elek-podium-foto" aria-hidden="true">
+        {foto && <img key={big.ref} onLoad={fotoSoort} {...imgProps(foto, 760)} sizes="(max-width: 999px) 100vw, 55vw" alt="" loading="lazy" />}
+        {big && <span className="shop-elek-podium-nr">{at + 1}</span>}
+      </div>
+      <div className="shop-elek-podium-text">
+        <h2 id={id} className="shop-title">{title}</h2>
+        <p className="shop-elek-note">{tNL("Op volgorde van populariteit in deze winkel")}</p>
+        <div className="shop-elek-podium-tabs" role="tablist" aria-label={title} onKeyDown={keyNav}>
+          {items.map((x, i) => (
+            <button key={x.key} type="button" role="tab" id={`${base}-t${x.key}`} aria-selected={i === cur} aria-controls={`${base}-p`}
+              tabIndex={i === cur ? 0 : -1} onClick={() => kies1(i)}>{x.label}</button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`${base}-p`} aria-labelledby={`${base}-t${item.key}`}>
+          <ol>
+            {list.map((p, i) => {
+              const to = productPath(p);
+              const ks = keySpecs(details[p.ref]?.attributes, 4).filter((x) => String(x.value).length <= 20).slice(0, 2);
+              return (
+                <li key={p.ref} data-on={i === at ? '1' : undefined} onMouseEnter={() => setWijs(i)} onFocus={() => setWijs(i)}>
+                  <span className="shop-elek-rank" aria-hidden="true">{i + 1}</span>
+                  <span className="shop-elek-podium-naam">
+                    <a href={`${root}${to}`} onClick={nav(go, to)}><span className="shop-sr-only">{tNLt`Plaats ${i + 1}: `}</span>{p.title}</a>
+                    {ks.length > 0 && <span className="shop-elek-top-specs">{ks.map((x) => <span key={x.key}>{specText(x)}</span>)}</span>}
+                  </span>
+                  <span className="shop-elek-top-price"><Vanaf p={p} />{money(p.price)}</span>
+                </li>
+              );
+            })}
+            {!list.length && [0, 1, 2, 3, 4].map((i) => <li key={i} aria-hidden="true"><span className="shop-elek-rank">{i + 1}</span></li>)}
+          </ol>
+          {linkHref(item.link) && <ThemeLink link={item.link} root={root} go={go} className="shop-elek-textlink">{tNL("Alles bekijken")}<span className="shop-sr-only"> {item.label}</span></ThemeLink>}
+        </div>
+      </div>
+    </section>
   );
 }
 export function ElekTopLists({ api, s, root, go }) {
@@ -387,6 +445,7 @@ export function ElekTopLists({ api, s, root, go }) {
     setCur(n);
     document.getElementById(`${base}-t${n}`)?.focus();
   };
+  if (nieuw()) return <TopStage {...{ api, items, id, base, cur, setCur, keyNav, root, go, money }} title={s.title || tNL("Toplijsten")} />;
   return (
     <section className="shop-elek-block shop-elek-top" aria-labelledby={id}>
       <div className="shop-elek-blockhead">
@@ -438,7 +497,7 @@ export function ElekDeal({ api, s, root, go }) {
         {p && (
           <div className="shop-elek-deal-buy">
             <div className="shop-elek-deal-price">
-              <span className={`shop-elek-bigprice${pct ? ' shop-elek-amount--sale' : ''}`}>{money(p.price)}</span>
+              <span className={`shop-elek-bigprice${pct ? ' shop-elek-amount--sale' : ''}`}><Vanaf p={p} />{money(p.price)}</span>
               {pct > 0 && <span className="shop-elek-deal-was"><s><span className="shop-sr-only">{tNL("Oude prijs")} </span>{money(p.list_price)}</s> <span>{tNLt`${pct}% korting`}</span></span>}
             </div>
             <span className="shop-elek-stock" data-state={when.st}><span className="shop-elek-led" aria-hidden="true" /><span>{when.label}{when.when && <span className="shop-elek-when">{when.when}</span>}</span></span>

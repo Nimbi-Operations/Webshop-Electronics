@@ -5,7 +5,7 @@
 // daaronder alle specificaties per groep en een vergelijkblok met soortgelijke producten. Rechts een vast kooppaneel
 // (prijs, uitvoering met prijsverschil, voorraad, levering, knoppen, service); op een telefoon staat het kooppaneel
 // onder de galerij en blijft een balk met prijs en knop onderin het scherm staan.
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { tNL, tNLt } from '../../../i18n/tNL';
 import { ProductExtras, Reviews, Questions, WidgetRows, MerchantScore } from '../ShopWidgets';
 import { ProductVideo, VideoThumb, videoMode, SizeChart, Personalisation, PreorderNotice, swatchColor } from '../checkout/ProductPlus';
@@ -14,10 +14,12 @@ import { StoreAvailability } from '../omni/OmniStorefront';
 import { ProductQuestionLink } from '../service/ShopService';
 import { CmsBlocks, BrandTeaser } from './CmsViews';
 import { ShopLook, productImg } from './proKit';
+import { toonPrijs } from './geld';
+import { kiesKnop } from './keuze';
 import { ProIcon } from './ProIcons';
 import { merchantHidden } from '../merchantVisibility';
 import { ColorwayChoice } from './ColorwayChoice';
-import { tShop } from './shopTexts';
+import { tShop, winkelWoord } from './shopTexts';
 import { deliveryText as estimateText, returnCheckText } from '../levering';
 import { productAlt } from '../legal/a11y';
 import { ReportLink } from '../legal/LegalPages';
@@ -29,6 +31,8 @@ import { useElekDetails } from './elektronicaData';
 import { useLoad } from './storeData';
 import { productPath } from '../productPath';
 import { CompareBox } from './ElektronicaCards';
+import { fotoSoort } from './fotoSoort';
+import { kies, nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 const enc = encodeURIComponent;
 function nav(go, to) { return (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(to); }; }
@@ -75,16 +79,19 @@ export function ProsCons({ pc }) {
  * Vergelijkblok: dit product naast twee of drie populaire producten uit dezelfde categorie, met de kernspecificaties
  * van dit product als rijen, plus prijs en levering. Elke kolom heeft een vinkje Vergelijk voor de vergelijkbalk.
  */
-export function CompareStrip({ api, p, go, root, eur, compare, estimate }) {
+export function CompareStrip({ api, p, go, root, eur, compare, estimate, onToon = null }) {
   const cat = p.category || null;
   const url = cat ? `/products?limit=5&sort=popular&categories=${enc(cat)}` : null;
   const [d] = useLoad(api, url ? `elek-same|${url}` : null, () => api(url));
   const others = (Array.isArray(d?.products) ? d.products : []).filter((x) => x.ref !== p.ref).slice(0, 3);
   const details = useElekDetails(api, others.map((x) => x.ref));
-  const rows = keySpecs(p.attributes, 6);
-  if (!others.length || !rows.length) return null;
   const val = (attrs, key) => specValue(attrs, String(key).toLowerCase().split('.').pop().replace(/[\s-]+/g, '_'));
-  const cols = [{ self: true, x: { ...p, price: p.variants?.[0]?.price ?? null }, attrs: p.attributes, when: estimate }, ...others.map((x) => ({ x, attrs: details[x.ref]?.attributes, when: estimateText(details[x.ref]?.delivery) }))];
+  const cols = [{ self: true, x: { ...p, price: kies(p.variants?.[0]?.price, toonPrijs(p.variants, null, p.variants?.[0]).price) ?? null }, attrs: p.attributes, when: estimate }, ...others.map((x) => ({ x, attrs: details[x.ref]?.attributes, when: estimateText(details[x.ref]?.delivery) }))];
+  // Een rij die bij twee of meer producten leeg is, vergelijkt niets; blijven er minder dan drie rijen over, dan ook de tabel niet.
+  const rows = keySpecs(p.attributes, 6).filter((r) => !nieuw() || cols.filter((c) => !val(c.attrs, r.key)).length < 2);
+  const toon = others.length > 0 && rows.length >= kies(1, 3);
+  useEffect(() => { onToon?.(toon); }, [toon]); // eslint-disable-line react-hooks/exhaustive-deps -- alleen als het blok verschijnt of wegvalt
+  if (!toon) return null;
   return (
     <section id="shop-elek-vergelijk" className="shop-elek-section" aria-labelledby="shop-elek-cmp-h">
       <div className="shop-elek-section-head"><h2 id="shop-elek-cmp-h">{tNL("Vergelijk met soortgelijke producten")}</h2></div>
@@ -139,12 +146,12 @@ export function ElektronicaProductView(props) {
   const base = props.baseVariant !== undefined ? props.baseVariant : p.variants[0];
   const { info } = useContext(ShopLook);
   const [showVideo, setShowVideo] = useState(false);
+  const [vergelijk, setVergelijk] = useState(false); // staat het vergelijkblok er? Zo niet, dan ook geen tab ernaartoe
   const hasVideo = !!videoMode(extras?.video);
   const images = Array.isArray(props.images) ? props.images : (p.images || []);
   const n = images.length;
   const cur = images[img] || images[0];
-  const price = variant?.price ?? base?.price;
-  const list = variant ? variant.list_price : base?.list_price;
+  const { price, list, from } = toonPrijs(sizeVariants, variant, base); // nog niets gekozen en de prijzen verschillen: "vanaf"
   const onSale = list != null && price != null && Number(list) > Number(price) + 0.004;
   const pct = onSale ? Math.round((1 - Number(price) / Number(list)) * 100) : 0;
   const desc = textOnly(p.description);
@@ -177,7 +184,7 @@ export function ElektronicaProductView(props) {
   ].filter(Boolean);
   const tabs = [
     groups.length > 0 && { id: 'shop-elek-specificaties', label: tNL("Specificaties") },
-    { id: 'shop-elek-vergelijk', label: tNL("Vergelijken") },
+    kies(true, vergelijk) && { id: 'shop-elek-vergelijk', label: tNL("Vergelijken") },
     desc && { id: 'shop-elek-overzicht', label: tNL("Omschrijving") },
     { id: 'shop-elek-reviews', label: tNL("Reviews") },
     wcfg?.reviews?.questions !== false && { id: 'shop-elek-vragen', label: tNL("Vragen") },
@@ -211,7 +218,7 @@ export function ElektronicaProductView(props) {
           <div className="shop-elek-gallery">
             {showVideo && hasVideo ? <ProductVideo video={extras.video} start style={{ marginTop: 0 }} /> : (
               <div className="shop-elek-stage">
-                {cur && <img key={cur} {...imgProps(cur, 640)} sizes="(max-width: 900px) 100vw, 640px" alt={p.image_alt?.[cur] || productAlt(p, colorways.find((c) => c.key === props.colorway)?.label || null)} width="800" height="800" fetchpriority="high" />}
+                {cur && <img key={cur} onLoad={nieuw() ? fotoSoort : undefined} {...imgProps(cur, 640)} sizes="(max-width: 900px) 100vw, 640px" alt={p.image_alt?.[cur] || productAlt(p, colorways.find((c) => c.key === props.colorway)?.label || null)} width="800" height="800" fetchpriority="high" />}
                 {n > 1 && <>
                   <span className="shop-elek-stage-count" aria-hidden="true">{(images.indexOf(cur) + 1) || 1}/{n}</span>
                   <button type="button" className="shop-elek-arrow" style={{ left: 8 }} aria-label={tNL("Vorige foto")} onClick={() => step(-1)}><ProIcon name="left" /></button>
@@ -223,7 +230,7 @@ export function ElektronicaProductView(props) {
               <div className="shop-elek-thumbs">
                 {images.slice(0, hasVideo ? 5 : 6).map((u, i) => (
                   <button key={u} type="button" aria-label={tNLt`Foto ${i + 1} van ${n}`} aria-current={u === cur && !showVideo ? 'true' : undefined} onClick={() => { setShowVideo(false); setImg(i); }}>
-                    <img {...imgProps(u, 64)} alt="" loading="lazy" width="64" height="64" />
+                    <img onLoad={nieuw() ? fotoSoort : undefined} {...imgProps(u, 64)} alt="" loading="lazy" width="64" height="64" />
                   </button>
                 ))}
                 {hasVideo && <VideoThumb video={extras.video} className="shop-elek-thumbvid" active={showVideo} onClick={() => setShowVideo(true)} />}
@@ -245,7 +252,7 @@ export function ElektronicaProductView(props) {
         <aside className="shop-elek-buy" aria-label={tNL("Kopen")}>
           <div className="shop-elek-pricebox">
             <div className="shop-elek-pricerow">
-              <span className={`shop-elek-bigprice${onSale ? ' shop-elek-amount--sale' : ''}`}>{eur(price)}</span>
+              <span className={`shop-elek-bigprice${onSale ? ' shop-elek-amount--sale' : ''}`}>{nieuw() && (from && <small className="shop-vanaf">{tNL("vanaf")} </small>)}{eur(price)}</span>
               {onSale && <s className="shop-elek-old"><span className="shop-sr-only">{tNL("Oude prijs")} </span>{eur(list)}</s>}
               {onSale && <span className="shop-elek-off">{tNLt`${pct}% korting`}</span>}
             </div>
@@ -264,7 +271,7 @@ export function ElektronicaProductView(props) {
                     <button key={v.sku_ref} type="button" className="shop-elek-option" disabled={!orderable} aria-pressed={variant?.sku_ref === v.sku_ref}
                       title={!v.in_stock && preorder ? preorder.text : undefined} onClick={() => { setVariant(v); setErr(null); }}>
                       <span className="shop-elek-option-name">
-                        {dot && <i aria-hidden="true" style={{ background: dot }} />}
+                        {dot && <i aria-hidden="true" data-kleur="" style={{ background: dot }} />}
                         {[v.size, showColor ? v.color : null].filter(Boolean).join(' ') || tNL("Standaard")}
                       </span>
                       <span className="shop-elek-option-sub">{!v.in_stock ? (preorder ? tNL("Vooruitbestellen") : tNL("Uitverkocht")) : (delta || eur(v.price))}</span>
@@ -288,7 +295,7 @@ export function ElektronicaProductView(props) {
             <select aria-label={tNL("Aantal")} value={qty} onChange={(e) => setQty(Number(e.target.value))}>
               {Array.from({ length: maxQty }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
             </select>
-            <button type="button" className="shop-elek-add" onClick={add}><ProIcon name="bag" />{tNL("In winkelwagen")}</button>
+            <button type="button" className="shop-elek-add" onClick={add}><ProIcon name="bag" />{winkelWoord("In winkelwagen")}</button>
           </div>
           <div className="shop-elek-secondary">
             {compare && (
@@ -321,7 +328,7 @@ export function ElektronicaProductView(props) {
               <SpecTable attrs={p.attributes} />
             </section>
           )}
-          <CompareStrip api={api} p={p} go={go} root={root} eur={eur} compare={compare} estimate={estimate} />
+          <CompareStrip api={api} p={p} go={go} root={root} eur={eur} compare={compare} estimate={estimate} onToon={setVergelijk} />
           {desc && (
             <section id="shop-elek-overzicht" className="shop-elek-section" aria-labelledby="shop-elek-overzicht-h">
               <h2 id="shop-elek-overzicht-h">{tNL("Omschrijving")}</h2>
@@ -349,10 +356,10 @@ export function ElektronicaProductView(props) {
       </div>
       <div className="shop-elek-buybar" role="region" aria-label={tNL("Kopen")}>
         <div className="shop-elek-buybar-price">
-          <span className={`shop-elek-amount${onSale ? ' shop-elek-amount--sale' : ''}`}>{eur(price)}</span>
+          <span className={`shop-elek-amount${onSale ? ' shop-elek-amount--sale' : ''}`}>{nieuw() && (from && <small className="shop-vanaf">{tNL("vanaf")} </small>)}{eur(price)}</span>
           <span className="shop-elek-buybar-stock" data-state={state}>{stockText}</span>
         </div>
-        <button type="button" className="shop-elek-add" onClick={buyNow}>{needsChoice ? tNLt`Kies ${kind.toLowerCase()}` : tNL("In winkelwagen")}</button>
+        <button type="button" className="shop-elek-add" onClick={buyNow}>{needsChoice ? kies(tNLt`Kies ${kind.toLowerCase()}`, kiesKnop(kind)) : winkelWoord("In winkelwagen")}</button>
       </div>
     </div>
   );
